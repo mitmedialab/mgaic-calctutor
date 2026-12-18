@@ -1,0 +1,12 @@
+; DO NOT EDIT (unless you know what you are doing)
+;
+; This subdirectory is a git "subrepo", and this file is maintained by the
+; git-subrepo command. See https://github.com/ingydotnet/git-subrepo#readme
+;
+[subrepo]
+	remote = git@github.com:mitmedialab/wsfs-aitutor.git
+	branch = main
+	commit = 1b7af4833368ea469e53f1ee3bfa1cf793f0589c
+	parent = 55205f089991d7c3863108bba915b3c88cc47c0d
+	method = merge
+	cmdver = 0.4.9
