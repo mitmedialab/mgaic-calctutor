@@ -5,8 +5,7 @@
 An MIT Generative AI Impact Consortium (MGAIC) 2025 seed-grant project at MIT.
 PIs: Cynthia Breazeal and Eric Klopfer.
 
-Many students who want to take calculus have no one to teach it to them. This
-project builds toward an AI calculus tutor that works the way a good human
+This project builds toward an AI calculus tutor that works the way a good human
 tutor does: on a shared whiteboard, looking at the student's own handwriting,
 graphs and worked steps, and responding there, not only in text. It runs on
 [wsfs-aitutor](https://github.com/mitmedialab/wsfs-aitutor), an open-source
