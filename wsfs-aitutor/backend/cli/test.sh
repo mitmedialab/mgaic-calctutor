@@ -3,7 +3,7 @@
 #   ./backend/cli/test.sh [pytest arguments]
 # Exits with pytest's status.
 
-BACKEND_DIR="$(git rev-parse --show-toplevel)/backend"
+BACKEND_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DOCKER_DIR="$BACKEND_DIR/docker"
 
 # WHICH STACK: in a worktree, the run's compose project and its database

@@ -19,7 +19,7 @@
 # only exist for people on the host; everything in here reaches a stack by
 # container name.
 
-_instance_root="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
+_instance_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 if [ -z "${DEV_ID+x}" ]; then
     case "$_instance_root" in

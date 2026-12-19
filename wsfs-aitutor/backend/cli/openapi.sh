@@ -1,6 +1,6 @@
 #!/bin/bash
 
-BACKEND_DIR="$(git rev-parse --show-toplevel)/backend"
+BACKEND_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 source "$BACKEND_DIR/.venv/bin/activate"
 

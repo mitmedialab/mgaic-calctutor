@@ -1,0 +1,8 @@
+# Pictures and videos for the READMEs live in media/ and are stored with Git LFS.
+# Only media/: wsfs-aitutor/ is a git subrepo of mitmedialab/wsfs-aitutor, and
+# its files must stay ordinary git objects so `git subrepo push` can send them.
+media/**/*.png filter=lfs diff=lfs merge=lfs -text
+media/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+media/**/*.gif filter=lfs diff=lfs merge=lfs -text
+media/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+media/**/*.webm filter=lfs diff=lfs merge=lfs -text
