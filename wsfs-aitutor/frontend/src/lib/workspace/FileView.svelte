@@ -373,6 +373,10 @@
     {#if board}
       {@const room = params.openFile.sharedText?.room}
       <div class="body">
+        <!-- A starter file's problem, above a board or a document as above code. -->
+        {#if problem !== undefined}
+          <ProblemHeader content={problem} />
+        {/if}
         <!--
           Only once the room is open: the board reads and writes the room's
           text, and before that there is no shared text for it to be a view of
@@ -420,6 +424,10 @@
     {:else if notebook}
       {@const room = params.openFile.sharedText?.room}
       <div class="body">
+        <!-- A starter file's problem, above a board or a document as above code. -->
+        {#if problem !== undefined}
+          <ProblemHeader content={problem} />
+        {/if}
         {#if room?.ready && params.openFile.sharedText}
           <div class="board-document">
             <div class="board-pane">
@@ -457,6 +465,10 @@
     {:else if opensIn?.editor}
       {@const room = params.openFile.sharedText?.room}
       <div class="body">
+        <!-- A starter file's problem, above a board or a document as above code. -->
+        {#if problem !== undefined}
+          <ProblemHeader content={problem} />
+        {/if}
         {#if room?.ready && params.openFile.sharedText}
           <div class="board-document">
             <div class="board-pane">
@@ -712,7 +724,10 @@
     height: 100%;
     min-height: 0;
   }
+  /* Positioned: an expanded problem statement lays itself over the whole of
+     it, as in `.text` -- see ProblemHeader. */
   .body {
+    position: relative;
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;

@@ -3,6 +3,6 @@
 # Starts the development database
 
 source "$(dirname "${BASH_SOURCE[0]}")/instance.sh"
-DOCKER_DIR="$(git rev-parse --show-toplevel)/backend/docker"
+DOCKER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../docker" && pwd)"
 
 docker compose -f "$DOCKER_DIR/dev.compose.yml" up db --build

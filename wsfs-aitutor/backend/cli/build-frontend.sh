@@ -23,7 +23,7 @@
 
 set -euo pipefail
 
-REPO_DIR="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 INTO="$REPO_DIR/backend/static"
 NODE_IMAGE="${NODE_IMAGE:-node:24-bookworm-slim}"
 # The heap the build may use, in MB. Raise it if the build runs out.
