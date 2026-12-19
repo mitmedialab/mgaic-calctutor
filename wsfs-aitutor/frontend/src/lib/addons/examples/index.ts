@@ -3,6 +3,7 @@
  * `/app/?addons=logger,nudge`. A new example is a line here.
  */
 import type { WorkspaceAddOn } from "../index";
+import { boardRecorder } from "../board-recorder";
 import { logger } from "./logger";
 import { nudge } from "./nudge.svelte";
 
@@ -11,6 +12,31 @@ export const EXAMPLES: Record<string, () => WorkspaceAddOn> = {
   logger: () => logger(),
   /** Thirty seconds rather than the ordinary two minutes, to see it without waiting. */
   nudge: () => nudge({ seconds: 30 }),
+  /** Records every change to the boards, and who made it (`ADDONS.md`, "The board recorder"). */
+  "board-recorder": () => boardRecorder(),
+};
+
+/**
+ * The add-ons a deployment may turn on for every workspace, by name, at
+ * build time (`VITE_ADDONS`). Development's `?addons=` can name any example;
+ * a deployment only these.
+ */
+export const DEPLOYABLE: readonly string[] = ["board-recorder"];
+
+/**
+ * The add-ons this page gets: those the build names (`VITE_ADDONS`, from
+ * `DEPLOYABLE`), and in development those `?addons=` names too, each once.
+ */
+export const addonsFor = (from: { built?: string | null; query?: string | null; dev: boolean }) =>
+  addonNamesFor(from).map((name) => EXAMPLES[name]());
+
+/** The names `addonsFor` makes add-ons of, in order. */
+export const addonNamesFor = ({ built, query, dev }: { built?: string | null; query?: string | null; dev: boolean }) => {
+  const fromBuild = namesIn(built ?? null).known.filter((name) => DEPLOYABLE.includes(name));
+  const asked = dev ? namesIn(query ?? null) : { known: [], unknown: [] };
+  if (asked.unknown.length > 0)
+    console.warn(`?addons=: no example called ${asked.unknown.join(", ")}; there are ${Object.keys(EXAMPLES).join(", ")}`);
+  return [...new Set([...fromBuild, ...asked.known])];
 };
 
 /** The names in an `?addons=` value: comma-separated, spaces ignored, each once, in order. */
@@ -38,6 +64,23 @@ export const examplesNamed = (value: string | null): WorkspaceAddOn[] => {
 };
 
 import type { Table } from "../../../../suede.nests/dsl.import.meta.vitest.ts";
+
+declare namespace addonNamesFor {
+  /**
+   * A build names add-ons for everybody, from `DEPLOYABLE` only; in
+   * development `?addons=` adds any example, each once; outside it, the
+   * query is ignored.
+   */
+  export type Chosen = Table<
+    typeof addonNamesFor,
+    [
+      [args: [{ query: "logger"; dev: true }], expected: ["logger"]],
+      [args: [{ built: "board-recorder"; query: null; dev: false }], expected: ["board-recorder"]],
+      [args: [{ built: "board-recorder,logger"; query: "logger"; dev: false }], expected: ["board-recorder"]],
+      [args: [{ built: "board-recorder"; query: "board-recorder,nudge"; dev: true }], expected: ["board-recorder", "nudge"]],
+    ]
+  >;
+}
 
 declare namespace namesIn {
   export type ParsedNames = Table<

@@ -131,7 +131,8 @@ containers. The database is kept for next time.
 | `frontend/src/lib/workspace/` | the workspace page: file tree, editors, run                                                           |
 | `frontend/src/lib/editors/` | one folder per editor: code, notebook, whiteboard, and the structured ones ([editors/README.md](frontend/src/lib/editors/README.md)) |
 | `frontend/src/lib/call/`    | a call beside a shared workspace, through Zoom's Video SDK; optional (`backend/routes/call.py`)       |
-| `frontend/src/lib/addons/`  | the add-on seam, with two examples ([ADDONS.md](ADDONS.md))                                             |
+| `frontend/src/lib/addons/`  | the add-on seam, with two examples and the board recorder ([ADDONS.md](ADDONS.md))                      |
+| `backend/routes/addons/`    | add-ons' own routes: the board recorder's ([ADDONS.md](ADDONS.md#the-board-recorder))                   |
 | `frontend/suede.*`          | small libraries vendored from their own repositories                                                    |
 | `e2e/`                      | real-browser and many-client checks against a running stack ([e2e/README.md](e2e/README.md))           |
 | `backend/cli/prod.sh`, `backend/docker/prod.compose.yml`, `backend/Caddyfile` | production: the backend, Postgres and Caddy on one host ([DEPLOY.md](DEPLOY.md)) |

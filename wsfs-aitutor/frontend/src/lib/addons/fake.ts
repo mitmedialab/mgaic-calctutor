@@ -20,6 +20,7 @@ export const fakeWorkspace = (fileOnScreen?: FileOnScreen) => {
   const openedPaths: string[] = [];
   const highlights: { path: string; from: number; to: number }[] = [];
   const handle: WorkspaceHandle = {
+    workspaceId: "W-1",
     on: (event, listener) => events.on(event, listener),
     readFileOnScreen: () => fileOnScreen,
     tutor: { ask: async (prompt, context) => void prompts.push({ prompt, context }) },

@@ -49,6 +49,8 @@ export interface WorkspaceHandle extends AsideHandle {
     event: Event,
     listener: (detail: WorkspaceEvents[Event]) => void,
   ): () => void;
+  /** The workspace's id, as its routes name it (`/wsfs/workspaces/{id}`): for an add-on with data of its own on the server. */
+  readonly workspaceId: string;
   /** The file on screen and its text as it is now, or `undefined` if none is. */
   readFileOnScreen(): FileOnScreen | undefined;
   tutor: {

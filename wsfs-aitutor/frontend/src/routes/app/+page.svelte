@@ -12,7 +12,8 @@
     with this person (`GET /workspace/default/owner`). Without it, the page
     opens the person's own (`GET /workspace/default`), and offers to share it.
   - `addons` (development only): example add-ons by name, such as
-    `?addons=logger,nudge`. See `ADDONS.md`.
+    `?addons=logger,nudge`. A build turns add-ons on for everybody with
+    `VITE_ADDONS` instead. See `ADDONS.md`.
 
   Somebody not signed in is sent to `/login/` and brought back. Opening the
   workspace itself is `OpenWorkspace.svelte`'s, which a framed page
@@ -39,7 +40,7 @@
   import { fetchAccount, type Account } from "$lib/account";
   import Call from "$lib/call/Call.svelte";
   import { dev } from "$app/environment";
-  import { examplesNamed } from "$lib/addons/examples";
+  import { addonsFor } from "$lib/addons/examples";
 
   /** Whether this deployment offers calls (`ZOOM_VIDEO_SDK_*`). See `Call`. */
   let callsAvailable = $state(false);
@@ -49,10 +50,13 @@
   );
 
   /**
-   * Example add-ons, in development only: `?addons=logger,nudge`. Read once,
-   * as the page opens. See `ADDONS.md`.
+   * Add-ons: those this build turns on for every workspace
+   * (`VITE_ADDONS=board-recorder`), and in development any example
+   * `?addons=logger,nudge` names. Read once, as the page opens. A guest
+   * link lands here too (`guest/+page.svelte`), so guests get them as well.
+   * See `ADDONS.md`.
    */
-  const addons = dev ? examplesNamed(page.url.searchParams.get("addons")) : [];
+  const addons = addonsFor({ built: import.meta.env.VITE_ADDONS, query: page.url.searchParams.get("addons"), dev });
 
   /** What this page is looking at. A real host reads it off the route. */
   let title = $state("");

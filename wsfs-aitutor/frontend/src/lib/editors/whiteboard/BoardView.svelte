@@ -17,6 +17,7 @@
   import type { AssetHost } from "./assets";
   import type { Awareness } from "./binding";
   import { boards } from "./registry.svelte";
+  import { changesOf } from "./changes";
   import type { Reading } from "./text-records";
 
   type Props = {
@@ -58,6 +59,24 @@
           import("./text-records"),
         ]);
         if (gone) return;
+        /**
+         * How many of the tutor's tools are acting on this board now: what
+         * they change is the tutor's, not the person's (`changes.ts`).
+         */
+        let tutorActing = 0;
+        const asTutor = <T,>(act: () => T): T => {
+          tutorActing += 1;
+          let result: T;
+          try {
+            result = act();
+          } catch (reason) {
+            tutorActing -= 1;
+            throw reason;
+          }
+          if (result instanceof Promise) void result.finally(() => (tutorActing -= 1)).catch(() => {});
+          else tutorActing -= 1;
+          return result;
+        };
         const records = new TextRecords<import("tldraw").TLRecord>(text, {
           readonly,
           onWrite: () => onWrite?.(),
@@ -79,9 +98,10 @@
               picture: () => board.picture(editor),
               add: (items, by = "tutor") =>
                 board.add(editor, assets, items, by === "tutor" ? board.TUTOR : {}),
-              update: (changes) => board.update(editor, changes),
-              remove: (ids) => board.remove(editor, ids),
-              editGraph: (id, change) => board.editGraph(editor, id, change),
+              update: (changes) => asTutor(() => board.update(editor, changes)),
+              remove: (ids) => asTutor(() => board.remove(editor, ids)),
+              editGraph: (id, change) => asTutor(() => board.editGraph(editor, id, change)),
+              listen: changesOf(editor, () => tutorActing > 0),
             });
           },
         });

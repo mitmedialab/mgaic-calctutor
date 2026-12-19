@@ -136,7 +136,7 @@ export const addonHandle = ({
   askTheTutor,
   kernels,
 }: {
-  workspace: Pick<Workspace, "read">;
+  workspace: Pick<Workspace, "read" | "id">;
   snapshot: (options?: SnapshotOptions) => Snapshot;
   /** The files open in the dock, by entry. */
   openFiles: ReadonlyMap<Id, OpenFile>;
@@ -148,6 +148,7 @@ export const addonHandle = ({
   /** The Python kernels, asked for only when a run needs one. */
   kernels: () => KernelPool;
 }): WorkspaceHandle => ({
+  workspaceId: workspace.id,
   on: (event, listener) => events.on(event, listener),
   readFileOnScreen: () => {
     const first = snapshot().visible.at(0);

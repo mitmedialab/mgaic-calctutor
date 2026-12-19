@@ -18,6 +18,7 @@
 | `shapes/merged-input.tsx` | The text field both shapes use, for text that other people type into too: it keeps your caret in place when their characters arrive. |
 | `operations.ts` | What the tutor can do: summarize, picture, add / update / remove, and edit a graph. The tutor reads steps with each line's verdict and number lines with each interval's reading. It edits them by id, the same way a person would: it types into a line, so a student typing in that line at the same moment keeps their text. |
 | `registry.svelte.ts` | Which boards are open (for the tutor), each by its path: a question names every board on screen, and a board tool acts on the one its `file_path` names (`lib/tutor/screen-files.ts`), not the focused one. |
+| `changes.ts` | `BoardHandle.listen`: what this tab does to a board, as it does it -- each shape made, changed or taken off, marked as the person's or the tutor's (its tools run in the asker's tab), and the pointer's path over the board. Heard through the store's side effects, at once, as `binding.ts` hears them; other people's changes arrive as `remote` and are their own tabs' to tell. `boards.watch` says when boards open and close. The board recorder add-on is built on both (`lib/addons/board-recorder/`, `ADDONS.md`). |
 | `Whiteboard.tsx`, `BoardView.svelte` | The React whiteboard and its Svelte host. |
 
 A board is a text file. It lives in the file's ordinary room, so the server

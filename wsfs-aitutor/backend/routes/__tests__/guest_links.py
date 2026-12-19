@@ -784,6 +784,11 @@ async def test_a_guest_reaches_nothing_but_the_workspace_they_were_invited_to(
         ("POST", "/collaboration/rooms/watch"): await ask(
             "POST", "/collaboration/rooms/watch", json={"rooms": {str(entry): None}}
         ),
+        # The board recorder's export: for staff and the owner, so not for a
+        # guest, even of the workspace they were invited to.
+        ("GET", "/addons/board-recorder/workspaces/{workspace_id}/events.jsonl"): await ask(
+            "GET", f"/addons/board-recorder/workspaces/{setup.work.id}/events.jsonl"
+        ),
     }
     # The classmate's shared workspace, by every way a page joins one.
     refused_elsewhere = {

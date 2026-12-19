@@ -14,6 +14,10 @@ small examples are in [`examples/`](frontend/src/lib/addons/examples/):
   a banner after a quiet spell, and asks the tutor for a hint when the banner
   is clicked.
 
+One more is meant for real use, with data of its own on the server:
+[the board recorder](#the-board-recorder), in
+[`board-recorder/`](frontend/src/lib/addons/board-recorder/).
+
 ## Trying the examples
 
 In development (`./dev.sh`, or `npm run dev` in `frontend/`), add
@@ -21,6 +25,7 @@ In development (`./dev.sh`, or `npm run dev` in `frontend/`), add
 
 ```
 /app/?addons=logger,nudge
+/app/?addons=board-recorder
 ```
 
 The names are the keys of `EXAMPLES` in
@@ -57,10 +62,13 @@ To turn it on, either:
 - **during development:** add a line to `EXAMPLES` in
   [`examples/index.ts`](frontend/src/lib/addons/examples/index.ts) and open
   `/app/?addons=tally`; or
-- **in a deployment:** pass it to the workspace in
-  [`routes/app/+page.svelte`](frontend/src/routes/app/+page.svelte), as
-  `addons={[tally()]}` on `<WorkspacePane>`. The page already passes the
-  development ones there.
+- **in a deployment:** add it to `DEPLOYABLE` in
+  [`examples/index.ts`](frontend/src/lib/addons/examples/index.ts) and name it
+  when the frontend is built: `VITE_ADDONS=tally` (comma-separated for
+  several). Every workspace that build opens then has it, a guest's too:
+  [`routes/app/+page.svelte`](frontend/src/routes/app/+page.svelte) passes
+  them (`addonsFor`), beside the development ones. A build without
+  `VITE_ADDONS` has none.
 
 ### What it can hear: `workspace.on(event, listener)`
 
@@ -78,6 +86,7 @@ New kinds of `action` may be added, so ignore any kind you do not know.
 
 | | |
 |---|---|
+| `workspaceId` | the workspace's id, as its routes name it: for an add-on with [data of its own](#data-of-its-own-a-backend-router) |
 | `readFileOnScreen()` | the first file on screen and its current text: `{ entry, path, text }`, or `undefined` |
 | `tutor.ask(prompt, context?)` | ask the tutor as if the person had asked, with every file on screen, as their own question carries them; `context` goes to the tutor but is not shown in the chat |
 | `open(path)` | open a file, or bring its tab forward |
@@ -127,8 +136,9 @@ Run them with `npx vitest run src/lib/addons` from `frontend/`.
 ## Data of its own: a backend router
 
 An add-on that needs to keep data on the server gets a router of its own,
-next to the existing ones. **The backend has no code for this yet**; this is
-where it would go.
+under `backend/routes/addons/`. [The board recorder](#the-board-recorder)'s,
+[`board_recorder.py`](backend/routes/addons/board_recorder.py), is one to
+copy.
 
 1. **A router:** a new file such as `backend/routes/addons/idle_nudge.py`,
    holding a FastAPI `APIRouter` with its own prefix
@@ -150,3 +160,93 @@ where it would go.
 An add-on that records what people do is collecting their data. Ask before
 recording, keep only what the experiment needs, and keep it on your own
 server. Never commit that data to a repository.
+
+## The board recorder
+
+A `.board` file is stored and versioned like any other file, but its
+versions are coarse: one per save, from whoever saved. Research on how
+people tutor at a whiteboard needs every change as it happened, and whose
+hand it was: each pen stroke point by point, each shape made, moved,
+restyled or deleted, where each person pointed, and which changes the AI
+tutor's tools made. The board recorder keeps that.
+
+**How it works.** Every tab records only what it did itself, through
+`BoardHandle.listen`
+([`changes.ts`](frontend/src/lib/editors/whiteboard/changes.ts)): the
+person's strokes, shapes and pointer, and the changes the tutor's tools made
+in that tab. Other people's changes arrive through the room and are recorded
+by their own tabs. So in a session where a tutor signed in and a student came
+in by a guest link share one board, each browser records its own hand. Each
+batch goes to `POST /addons/board-recorder/workspaces/{workspace_id}/events`
+([`board_recorder.py`](backend/routes/addons/board_recorder.py)) every two
+seconds, and as the page goes (a `keepalive` request). The server stamps each
+event with the signed-in person who posted it: whose hand it was is the
+server's word, not the browser's. A batch that fails is kept and sent again.
+The add-on follows every board as it opens and closes (`boards.watch` in
+[`registry.svelte.ts`](frontend/src/lib/editors/whiteboard/registry.svelte.ts)).
+
+**The events** ([`events.ts`](frontend/src/lib/addons/board-recorder/events.ts)):
+
+| `kind` | When | `data` |
+| --- | --- | --- |
+| `create` | a shape is made | the whole tldraw record, as the board's text holds it |
+| `points` | a pen or highlighter stroke grows | `{ appended: [{ seg, from, points: [[x, y, pressure], …] }] }`: only the points added since the last event, from index `from` of segment `seg`, relative to the shape's `x` and `y` |
+| `update` | a shape changes any other way | `{ changed: { "x": 12, "props.color": "red", … } }`: each changed field, with its new value (`null` for one removed) |
+| `delete` | a shape is taken off | `{ type }` |
+| `pointer` | the pointer moves over the board, at most 20 times a second | `{ x, y, buttons }`, in the board's (page) coordinates |
+
+tldraw grows a stroke by rewriting the whole shape with one more point on
+every pointer move. Recording whole records would be quadratic in a stroke's
+length, so a stroke is its `create` and then its `points`.
+
+`by` is `tutor` for a change one of the tutor's tools made (a shape the
+tutor added, or a change it made while it was acting on the board), and
+`person` otherwise. A tutor's change offered on a card is recorded when the
+person applies it, as the tutor's.
+
+**Times.** Each event has `t`, the recording tab's wall clock in ms, and
+`mono`, its `performance.now()` (steady, for the time between two events of
+one tab). The server also keeps `at`: `t` moved onto the server's clock by
+how far the tab's clock was off when it sent the batch. Events from the
+tutor's machine and the student's then fall on one timeline, which can be
+lined up with a recording of the call by wall-clock time.
+
+**The export.** `GET /addons/board-recorder/workspaces/{workspace_id}/events.jsonl`
+gives every event kept for a workspace, one JSON object a line, in the
+order of `at`. Only the workspace's owner, the course's staff and platform
+admins may export; a guest may not, even from the workspace they were
+invited to. In development, with the app at `localhost:5173`, the address is
+`http://localhost:5173/backend/addons/board-recorder/workspaces/<id>/events.jsonl`,
+with the `Authorization` header the app sends. One line:
+
+```json
+{"user":"7Hq3…","email":"tutor@example.edu","role":"owner","client":"0b6c…","seq":41,"at":1782901234567.3,"t":1782901234102,"mono":81234.5,"path":"limits.board","kind":"points","by":"person","id":"shape:x1y2","data":{"appended":[{"seg":0,"from":12,"points":[[30.5,4.25,0.5],[31.75,5.0,0.5]]}]}}
+```
+
+`role` is `owner` (the workspace's owner), `guest` (somebody a guest link let
+in), `staff` (the course's assistants and instructors) or `student`.
+
+**Turning it on.** In development, `?addons=board-recorder`. In a deployment,
+build the frontend with `VITE_ADDONS=board-recorder`: every workspace that
+build opens then records its boards, a guest's included. The table it keeps
+events in is made by the `board_recorder_events` migration.
+
+**Consent.** Recording what people do is collecting their data. The add-on
+shows a banner for as long as it records ("This whiteboard is being recorded
+for research…", with how many events were saved), and nothing else stands in
+for asking: get each person's consent before they join a recorded session,
+as your study's review requires. Keep the export on your own systems, and
+never commit it to a repository.
+
+**Not recorded.** Other kinds of record than shapes (arrows' bindings,
+pictures' assets, the camera), and what the room settles after a conflict. A
+change this tab made and the board then refused (`text-records.ts`) is
+recorded as made. The recording is of the board alone: the call beside it is
+Zoom's.
+
+Tests: `events.ts` (what each change becomes), `recorder.ts` (batches, a
+failed send, `keepalive`, stopping), `index.ts` (following boards as they
+open and close) in `frontend/src/lib/addons/board-recorder/`, `addonNamesFor`
+in `examples/index.ts`, and
+[`backend/routes/__tests__/board_recorder.py`](backend/routes/__tests__/board_recorder.py)
+(who may post and export, attribution, one timeline across two clocks).
