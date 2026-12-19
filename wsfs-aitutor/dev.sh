@@ -36,7 +36,9 @@ set -uo pipefail
 # them all down together; an unchecked failure that skipped the shutdown would
 # leave vite servers running on ports the next run needs.
 
-cd "$(git rev-parse --show-toplevel)" || exit 1
+# The folder this script is in, not git's top level: this repository may be
+# vendored inside another one (git subrepo), whose top level is not ours.
+cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 
 SKIP_API=0
 COMMAND=up

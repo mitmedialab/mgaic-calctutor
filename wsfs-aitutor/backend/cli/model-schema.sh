@@ -101,7 +101,7 @@ if [[ ${#POSITIONAL[@]} -ne 1 ]]; then
 fi
 
 MODEL_NAME="${POSITIONAL[0]}"
-REPO_ROOT="$(git rev-parse --show-toplevel)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BACKEND_DIR="$REPO_ROOT/backend"
 PYTHON_BIN="$BACKEND_DIR/.venv/bin/python"
 

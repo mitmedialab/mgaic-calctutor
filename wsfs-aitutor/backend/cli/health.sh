@@ -32,8 +32,7 @@ set -euo pipefail
 # The checkout this sits in -- or, for a copy kept outside it (so that it
 # survives checking out a commit from before it existed), the one it is run
 # from.
-REPO_DIR="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/null \
-    || git rev-parse --show-toplevel)"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BACKEND_DIR="$REPO_DIR/backend"
 # Production is the checkout with no stack id: `wsfs-aitutor-backend` and
 # `wsfs-aitutor-db`. instance.sh says so, and says otherwise in a worktree.
